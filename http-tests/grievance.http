@@ -1,0 +1,61 @@
+@grievance = http://localhost:8082
+
+### 1. Register grievance for citizen 1 (expect 201, WATER, 48h)
+POST {{grievance}}/api/grievances
+Content-Type: application/json
+
+{
+    "citizenId": 1,
+    "category": "WATER_SUPPLY",
+    "severity": "HIGH",
+    "title": "No water supply for 3 days",
+    "description": "There has been no water supply in Sector 5 for the last three days.",
+    "location": "Sector 5"
+}
+
+### 2. Citizen not registered (expect 404)
+POST {{grievance}}/api/grievances
+Content-Type: application/json
+
+{
+    "citizenId": 999,
+    "category": "ROADS",
+    "severity": "LOW",
+    "title": "Pothole on main road",
+    "description": "A large pothole near the market is causing accidents.",
+    "location": "Market Road"
+}
+
+### 3. Validation errors (expect 400)
+POST {{grievance}}/api/grievances
+Content-Type: application/json
+
+{
+    "citizenId": 1,
+    "title": "Hi",
+    "description": "short"
+}
+
+### 4. Get by id
+GET {{grievance}}/api/grievances/1
+
+### 5. Assign to an officer (expect ASSIGNED)
+POST {{grievance}}/api/grievances/1/assign
+Content-Type: application/json
+
+{
+    "officerName": "S. Prakash (AE)",
+    "remarks": "Check pipeline at Sector 5"
+}
+
+### 6. Track by number
+GET {{grievance}}/api/grievances/track/GRV-2026-000001
+
+### 7. List all
+GET {{grievance}}/api/grievances
+
+### 8. Timeline (expect 2 rows)
+GET {{grievance}}/api/grievances/1/history
+
+### 9. Dropdown values
+GET {{grievance}}/api/grievances/meta

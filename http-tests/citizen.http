@@ -1,0 +1,61 @@
+@citizen = http://localhost:8081
+
+### 1. Register Ramesh Kumar (expect 201)
+POST {{citizen}}/api/citizens
+Content-Type: application/json
+
+{
+    "fullName": "Ramesh Kumar",
+    "email": "ramesh@example.com",
+    "phone": "9876543210",
+    "aadhaarNumber": "123456789012",
+    "gender": "MALE",
+    "dateOfBirth": "1985-05-10",
+    "wardNumber": 12,
+    "address": "Sector 5, Ward 12"
+}
+
+### 2. Register Priya Sharma (expect 201)
+POST {{citizen}}/api/citizens
+Content-Type: application/json
+
+{
+    "fullName": "Priya Sharma",
+    "email": "priya@example.com",
+    "phone": "9123456780",
+    "aadhaarNumber": "987654324521",
+    "gender": "FEMALE",
+    "dateOfBirth": "1992-08-21",
+    "wardNumber": 7,
+    "address": "MG Road, Ward 7"
+}
+
+### 3. VALIDATION: bad data (expect 400)
+POST {{citizen}}/api/citizens
+Content-Type: application/json
+
+{
+    "fullName": "Te",
+    "email": "not-an-email",
+    "phone": "12345",
+    "aadhaarNumber": "1234",
+    "gender": "MALE",
+    "dateOfBirth": "2090-01-01",
+    "wardNumber": 500,
+    "address": ""
+}
+
+### 4. Get by id
+GET {{citizen}}/api/citizens/1
+
+### 5. Not found (expect 404)
+GET {{citizen}}/api/citizens/999
+
+### 6. Search by ward
+GET {{citizen}}/api/citizens?ward=12
+
+### 7. Search by name
+GET {{citizen}}/api/citizens?name=ram
+
+### 8. Count
+GET {{citizen}}/api/citizens/count
