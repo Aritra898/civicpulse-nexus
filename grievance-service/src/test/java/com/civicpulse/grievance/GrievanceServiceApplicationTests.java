@@ -1,4 +1,4 @@
-package com.civicpulse.grievance_service;
+package com.civicpulse.grievance;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
