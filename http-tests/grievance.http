@@ -59,3 +59,51 @@ GET {{grievance}}/api/grievances/1/history
 
 ### 9. Dropdown values
 GET {{grievance}}/api/grievances/meta
+
+### 6. Invalid transition ASSIGNED -> CLOSED (expect 422)
+PATCH {{grievance}}/api/grievances/1/status
+Content-Type: application/json
+
+{ "status": "CLOSED" }
+
+### 7. Start work (expect IN_PROGRESS)
+PATCH {{grievance}}/api/grievances/1/status
+Content-Type: application/json
+
+{ "status": "IN_PROGRESS", "remarks": "Team sent to site" }
+
+### 8. Make it overdue (then wait about 60 seconds)
+POST {{grievance}}/api/grievances/1/simulate-breach
+
+### 8b. Check escalationLevel (expect 1 after the wait)
+GET {{grievance}}/api/grievances/1
+
+### 9. Manual escalation (expect level 2)
+POST {{grievance}}/api/grievances/1/escalate
+Content-Type: application/json
+
+{ "reason": "Citizen called again - urgent" }
+
+### 10. Resolve without notes (expect 422)
+PATCH {{grievance}}/api/grievances/1/status
+Content-Type: application/json
+
+{ "status": "RESOLVED" }
+
+### 11. Resolve properly (expect RESOLVED)
+PATCH {{grievance}}/api/grievances/1/status
+Content-Type: application/json
+
+{ "status": "RESOLVED", "resolutionNotes": "Pipeline leak repaired, supply restored at 6 PM" }
+
+### 12. Close (expect CLOSED)
+PATCH {{grievance}}/api/grievances/1/status
+Content-Type: application/json
+
+{ "status": "CLOSED", "remarks": "Citizen confirmed on phone" }
+
+### 13. Audit timeline
+GET {{grievance}}/api/grievances/1/history
+
+### 15. Dashboard summary
+GET {{grievance}}/api/dashboard/summary

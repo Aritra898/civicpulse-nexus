@@ -56,6 +56,22 @@ public class GrievanceController {
     public GrievanceResponse assign(@PathVariable Long id, @Valid @RequestBody AssignRequest request) {
         return service.assign(id, request);
     }
+        @PatchMapping("/{id}/status")
+    public GrievanceResponse updateStatus(@PathVariable Long id,
+                                          @Valid @RequestBody StatusUpdateRequest request) {
+        return service.updateStatus(id, request);
+    }
+
+    @PostMapping("/{id}/escalate")
+    public GrievanceResponse escalate(@PathVariable Long id,
+                                      @RequestBody(required = false) Map<String, String> body) {
+        return service.escalate(id, body == null ? null : body.get("reason"));
+    }
+
+    @PostMapping("/{id}/simulate-breach")
+    public GrievanceResponse simulateBreach(@PathVariable Long id) {
+        return service.simulateBreach(id);
+    }
 
     @GetMapping("/meta")
     public Map<String, Object> meta() {
@@ -66,3 +82,6 @@ public class GrievanceController {
                 "statuses", GrievanceStatus.values());
     }
 }
+
+
+
