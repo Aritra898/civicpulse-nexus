@@ -2,12 +2,13 @@ import { useState } from 'react'
 import Dashboard from './components/Dashboard.jsx'
 import Citizens from './components/Citizens.jsx'
 import Grievances from './components/Grievances.jsx'
+import Services from './components/Services.jsx'          // add with the other imports
 
 const MENU = [
   { key: 'dashboard', label: 'Dashboard' },
   { key: 'citizens',   label: 'Citizens' },
   { key: 'grievances', label: 'Grievances' },
-  { key: 'services', label: 'Services (M2)', disabled: true },
+  { key: 'services', label: 'Services' },
   { key: 'welfare',  label: 'Welfare (M3)',  disabled: true },
   { key: 'budget',   label: 'Budget (M3)',   disabled: true },
   { key: 'reports',  label: 'Reports (M4)',  disabled: true },
@@ -45,6 +46,7 @@ export default function App() {
           {page === 'dashboard' && <Dashboard onOpen={openGrievance} />}
           {page === 'citizens' && <Citizens />}
           {page === 'grievances' && <Grievances focusId={focusId} />}
+           {page === 'services' && <Services />} 
         </main>
       </div>
     </div>

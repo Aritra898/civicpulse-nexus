@@ -1,0 +1,40 @@
+server:
+  port: 8083
+
+spring:
+  application:
+    name: service-management-service
+  datasource:
+    url: jdbc:postgresql://localhost:5432/civic_service_db?currentSchema=service_mgmt
+    username: civic_user
+    password: civic_pass
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    schemas: service_mgmt
+    create-schemas: true
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+app:
+  storage:
+    root: ./storage
+  signing:
+    keystore-path: ./keys/civicpulse-signing.p12
+    keystore-password: changeit
+    key-alias: civicpulse-signer
+    signer-name: CivicPulse Municipal Commissioner

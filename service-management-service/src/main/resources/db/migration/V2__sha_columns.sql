@@ -1,0 +1,2 @@
+ALTER TABLE application_document ALTER COLUMN sha256 TYPE VARCHAR(64);
+ALTER TABLE certificate ALTER COLUMN sha256_hash TYPE VARCHAR(64);

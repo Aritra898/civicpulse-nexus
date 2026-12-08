@@ -1,0 +1,245 @@
+@svc = http://localhost:8083
+
+### 1. Priya applies for a birth certificate (expect 201, APP-2026-1000)
+POST {{svc}}/api/applications
+Content-Type: application/json
+X-User: priya
+X-Roles: CITIZEN
+X-Citizen-Id: 2
+
+{
+  "citizenId": 2,
+  "applicantName": "Priya Sharma",
+  "serviceType": "BIRTH_CERTIFICATE",
+  "formData": {
+    "childName": "Aarav Sharma",
+    "dateOfBirth": "2026-11-20",
+    "placeOfBirth": "City Hospital",
+    "fatherName": "Rohit Sharma",
+    "motherName": "Priya Sharma"
+  }
+}
+
+### 2. Same application again (expect 409 duplicate open application)
+POST {{svc}}/api/applications
+Content-Type: application/json
+X-User: priya
+X-Roles: CITIZEN
+X-Citizen-Id: 2
+
+{
+  "citizenId": 2,
+  "applicantName": "Priya Sharma",
+  "serviceType": "BIRTH_CERTIFICATE",
+  "formData": {
+    "childName": "Aarav Sharma",
+    "dateOfBirth": "2026-11-20",
+    "placeOfBirth": "City Hospital",
+    "fatherName": "Rohit Sharma",
+    "motherName": "Priya Sharma"
+  }
+}
+
+### 3. Missing fields (expect 400 with the list of missing fields)
+POST {{svc}}/api/applications
+Content-Type: application/json
+X-User: priya
+X-Roles: CITIZEN
+X-Citizen-Id: 2
+
+{
+  "citizenId": 2,
+  "applicantName": "Priya Sharma",
+  "serviceType": "DEATH_CERTIFICATE",
+  "formData": { "deceasedName": "Test" }
+}
+
+### 4. Citizen applies for someone else (expect 403)
+POST {{svc}}/api/applications
+Content-Type: application/json
+X-User: priya
+X-Roles: CITIZEN
+X-Citizen-Id: 2
+
+{
+  "citizenId": 1,
+  "applicantName": "Ramesh Kumar",
+  "serviceType": "INCOME_CERTIFICATE",
+  "formData": { "annualIncome": "250000", "occupation": "Driver", "purpose": "Scholarship" }
+}
+
+### 5. Read my application
+GET {{svc}}/api/applications/APP-2026-1000
+X-User: priya
+X-Roles: CITIZEN
+X-Citizen-Id: 2
+
+### 6. Timeline
+GET {{svc}}/api/applications/APP-2026-1000/history
+X-User: priya
+X-Roles: CITIZEN
+X-Citizen-Id: 2
+
+### 7. My applications
+GET {{svc}}/api/applications/my
+X-User: priya
+X-Roles: CITIZEN
+X-Citizen-Id: 2
+
+### 8. Officer work queue (expect 200)
+GET {{svc}}/api/applications/queue
+X-User: officer1
+X-Roles: OFFICER
+
+### 9. Citizen opens the queue (expect 403)
+GET {{svc}}/api/applications/queue
+X-User: priya
+X-Roles: CITIZEN
+X-Citizen-Id: 2
+
+
+### 10. Priya uploads hospital record (expect 200, PENDING)
+POST {{svc}}/api/applications/APP-2026-1000/documents?documentType=HOSPITAL_RECORD
+Content-Type: multipart/form-data; boundary=----B1
+X-User: priya
+X-Roles: CITIZEN
+X-Citizen-Id: 2
+
+------B1
+Content-Disposition: form-data; name="file"; filename="hospital.pdf"
+Content-Type: application/pdf
+
+< ./hospital.pdf
+------B1--
+
+### 11. Priya uploads ID proof
+POST {{svc}}/api/applications/APP-2026-1000/documents?documentType=ID_PROOF
+Content-Type: multipart/form-data; boundary=----B1
+X-User: priya
+X-Roles: CITIZEN
+X-Citizen-Id: 2
+
+------B1
+Content-Disposition: form-data; name="file"; filename="idproof.pdf"
+Content-Type: application/pdf
+
+< ./idproof.pdf
+------B1--
+
+### 12. Officer verifies document 1 (application becomes UNDER_VERIFICATION)
+PUT {{svc}}/api/documents/1/verify
+Content-Type: application/json
+X-User: officer1
+X-Roles: OFFICER
+
+{ "status": "VERIFIED" }
+
+### 13. Officer verifies document 2 (application becomes VERIFIED)
+PUT {{svc}}/api/documents/2/verify
+Content-Type: application/json
+X-User: officer1
+X-Roles: OFFICER
+
+{ "status": "VERIFIED" }
+
+### 14. Timeline (expect 3 rows)
+GET {{svc}}/api/applications/APP-2026-1000/history
+X-User: priya
+X-Roles: CITIZEN
+X-Citizen-Id: 2
+
+### 15. Officer tries to APPROVE (expect 403)
+POST {{svc}}/api/applications/APP-2026-1000/decision
+Content-Type: application/json
+X-User: officer1
+X-Roles: OFFICER
+
+{ "decision": "APPROVE", "comment": "ok" }
+
+### 16. Commissioner approves APP-2026-1000 (expect 200, status ISSUED)
+POST {{svc}}/api/applications/APP-2026-1000/decision
+Content-Type: application/json
+X-User: commissioner1
+X-Roles: COMMISSIONER
+
+{ "decision": "APPROVE", "comment": "All documents verified" }
+
+### 17. Timeline (expect 5 rows, ending with ISSUED)
+GET {{svc}}/api/applications/APP-2026-1000/history
+X-User: priya
+X-Roles: CITIZEN
+X-Citizen-Id: 2
+
+### 18. Priya downloads her certificate (expect a PDF)
+GET {{svc}}/api/certificates/BC-2026-1000/download
+X-User: priya
+X-Roles: CITIZEN
+X-Citizen-Id: 2
+
+### 19. Public verification (expect valid: true)
+GET {{svc}}/api/certificates/BC-2026-1000/verify
+
+### 20. Another citizen tries to download (expect 403)
+GET {{svc}}/api/certificates/BC-2026-1000/download
+X-User: ramesh
+X-Roles: CITIZEN
+X-Citizen-Id: 1
+
+### Check application status
+GET {{svc}}/api/applications/APP-2026-1000
+X-User: priya
+X-Roles: CITIZEN
+X-Citizen-Id: 2
+
+### 21. Priya applies for a trade license (expect 201, note the APP number)
+POST {{svc}}/api/applications
+Content-Type: application/json
+X-User: priya
+X-Roles: CITIZEN
+X-Citizen-Id: 2
+
+{
+  "citizenId": 2,
+  "applicantName": "Priya Sharma",
+  "serviceType": "TRADE_LICENSE",
+  "formData": {
+    "businessName": "Priya Tea Stall",
+    "tradeCategory": "FOOD",
+    "businessAddress": "Ward 7, Main Road"
+  }
+}
+
+### 22. Upload a document (replace APP-2026-XXXX with the number from #21)
+POST {{svc}}/api/applications/APP-2026-1001/documents?documentType=ID_PROOF
+Content-Type: multipart/form-data; boundary=----B1
+X-User: priya
+X-Roles: CITIZEN
+X-Citizen-Id: 2
+
+------B1
+Content-Disposition: form-data; name="file"; filename="idproof.pdf"
+Content-Type: application/pdf
+
+< ./idproof.pdf
+------B1--
+
+### 23. Officer verifies the document (replace 3 with the document id from #22)
+PUT {{svc}}/api/documents/3/verify
+Content-Type: application/json
+X-User: officer1
+X-Roles: OFFICER
+
+{ "status": "VERIFIED" }
+
+### 24. Commissioner approves (replace APP-2026-XXXX, expect ISSUED)
+POST {{svc}}/api/applications/APP-2026-1001/decision
+Content-Type: application/json
+X-User: commissioner1
+X-Roles: COMMISSIONER
+
+{ "decision": "APPROVE", "comment": "Trade license approved" }
+
+### 25. List active permits (expect TL-2026-XXXX, fee 4000.00)
+GET {{svc}}/api/permits?status=ACTIVE
+X-User: officer1
+X-Roles: OFFICER

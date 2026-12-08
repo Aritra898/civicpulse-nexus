@@ -9,6 +9,11 @@ export default defineConfig({
       '/api/citizens':   'http://localhost:8081',
       '/api/grievances': 'http://localhost:8082',
       '/api/dashboard':  'http://localhost:8082',
+      '/api/applications': 'http://localhost:8083',
+      '/api/documents':    'http://localhost:8083',
+      '/api/certificates': 'http://localhost:8083',
+      '/api/permits':      'http://localhost:8083',
+     
     },
   },
 })
