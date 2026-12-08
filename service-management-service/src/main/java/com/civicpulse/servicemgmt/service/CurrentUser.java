@@ -1,52 +1,53 @@
 package com.civicpulse.servicemgmt.service;
 
-import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Component;
-import org.springframework.web.context.request.RequestContextHolder;
-import org.springframework.web.context.request.ServletRequestAttributes;
 
-import java.util.Arrays;
 import java.util.List;
-import java.util.Set;
-import java.util.stream.Collectors;
 
-/** Dev-mode identity: reads X-User, X-Roles and X-Citizen-Id headers.
- *  Replace the three header reads with JWT claims when Keycloak is added. */
+/** Reads who is calling from the validated Keycloak JWT. */
 @Component
 public class CurrentUser {
 
     private static final List<String> ORDER = List.of("ADMIN", "COMMISSIONER", "OFFICER", "CITIZEN");
 
-    private HttpServletRequest request() {
-        return ((ServletRequestAttributes) RequestContextHolder.currentRequestAttributes()).getRequest();
+    private Authentication auth() {
+        return SecurityContextHolder.getContext().getAuthentication();
+    }
+
+    private Jwt jwt() {
+        Authentication a = auth();
+        if (a != null && a.getPrincipal() instanceof Jwt j) return j;
+        return null;
     }
 
     public String username() {
-        String v = request().getHeader("X-User");
-        return (v == null || v.isBlank()) ? "anonymous" : v.trim();
+        Jwt j = jwt();
+        if (j == null) return "anonymous";
+        String name = j.getClaimAsString("preferred_username");
+        return name != null ? name : j.getSubject();
     }
 
+    /** Keycloak user attribute 'citizen_id', mapped into the token. */
     public Long citizenId() {
-        String v = request().getHeader("X-Citizen-Id");
-        if (v == null || v.isBlank()) return null;
+        Jwt j = jwt();
+        if (j == null) return null;
+        Object v = j.getClaim("citizen_id");
+        if (v == null) return null;
         try {
-            return Long.valueOf(v.trim());
+            return Long.valueOf(v.toString());
         } catch (NumberFormatException e) {
             return null;
         }
     }
 
-    private Set<String> roles() {
-        String v = request().getHeader("X-Roles");
-        if (v == null || v.isBlank()) return Set.of("CITIZEN");
-        return Arrays.stream(v.split(","))
-                .map(s -> s.trim().toUpperCase())
-                .filter(s -> !s.isEmpty())
-                .collect(Collectors.toSet());
-    }
-
     public boolean hasRole(String role) {
-        return roles().contains(role);
+        Authentication a = auth();
+        if (a == null) return false;
+        return a.getAuthorities().stream()
+                .anyMatch(x -> x.getAuthority().equals("ROLE_" + role));
     }
 
     public boolean isStaff() {
@@ -54,9 +55,8 @@ public class CurrentUser {
     }
 
     public String mainRole() {
-        Set<String> r = roles();
-        for (String role : ORDER) {
-            if (r.contains(role)) return role;
+        for (String r : ORDER) {
+            if (hasRole(r)) return r;
         }
         return "UNKNOWN";
     }
