@@ -1,27 +1,31 @@
 import { useState } from 'react'
-import { setActor } from '../api/serviceApi.js'
+import { keycloak } from '../auth/keycloak.js'
 import ApplyService from './ApplyService.jsx'
 import Applications from './Applications.jsx'
 import Permits from './Permits.jsx'
 import VerifyCertificate from './VerifyCertificate.jsx'
 
-const ACTORS = [
-  { label: 'kiran Roy (Citizen)', user: 'kiran', role: 'CITIZEN', citizenId: 4, name: 'kiran Roy' },  
-  { label: 'Aritra Roy (Citizen)',  user: 'aritra',         role: 'CITIZEN',      citizenId: 3, name: 'Aritra Roy' },
-  { label: 'Priya Sharma (Citizen)',  user: 'priya',         role: 'CITIZEN',      citizenId: 2, name: 'Priya Sharma' },
-  { label: 'Ramesh Kumar (Citizen)',  user: 'ramesh',        role: 'CITIZEN',      citizenId: 1, name: 'Ramesh Kumar' },
-  { label: 'officer1 (Officer)',      user: 'officer1',      role: 'OFFICER' },
-  { label: 'commissioner1 (Commissioner)', user: 'commissioner1', role: 'COMMISSIONER' },
-]
+const ROLE_ORDER = ['ADMIN', 'COMMISSIONER', 'OFFICER', 'CITIZEN']
+
+// Who is logged in, read from the Keycloak token.
+function currentActor() {
+  const t = keycloak.tokenParsed || {}
+  const roles = t.realm_access?.roles || []
+  const role = ROLE_ORDER.find((r) => roles.includes(r)) || 'CITIZEN'
+  return {
+    user: t.preferred_username,
+    role,
+    citizenId: t.citizen_id ?? null,
+    name: t.name || t.preferred_username,
+  }
+}
 
 export default function Services() {
-  const [idx, setIdx] = useState(0)
   const [tab, setTab] = useState('apply')
-  const actor = ACTORS[idx]
-  setActor(actor)   // set before children render so their requests carry the right headers
+  const actor = currentActor()
   const isCitizen = actor.role === 'CITIZEN'
 
-    const tabs = isCitizen
+  const tabs = isCitizen
     ? [['apply', 'Apply'], ['apps', 'My Applications'], ['verify', 'Verify Certificate']]
     : [['apps', 'Officer Queue'], ['permits', 'Permits'], ['verify', 'Verify Certificate']]
   const current = tabs.some(([k]) => k === tab) ? tab : tabs[0][0]
@@ -30,11 +34,7 @@ export default function Services() {
     <>
       <h1>Certificate &amp; Permit Services</h1>
       <div className="card row">
-        <label>Acting as&nbsp;
-          <select value={idx} onChange={(e) => setIdx(Number(e.target.value))}>
-            {ACTORS.map((a, i) => <option key={a.user} value={i}>{a.label}</option>)}
-          </select>
-        </label>
+        <span>Logged in as <b>{actor.name}</b> ({actor.role})&nbsp;</span>
         <span>
           {tabs.map(([k, label]) => (
             <button key={k} className={current === k ? 'active' : ''} onClick={() => setTab(k)}>{label}</button>

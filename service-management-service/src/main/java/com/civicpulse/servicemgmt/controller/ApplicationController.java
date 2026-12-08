@@ -11,6 +11,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -24,17 +25,20 @@ public class ApplicationController {
     private final ApplicationService service;
 
     @PostMapping
+    @PreAuthorize("hasAnyRole('CITIZEN','ADMIN')")
     @ResponseStatus(HttpStatus.CREATED)
     public ApplicationResponse submit(@Valid @RequestBody SubmitApplicationRequest request) {
         return service.submit(request);
     }
 
     @GetMapping("/my")
+    @PreAuthorize("hasRole('CITIZEN')")
     public List<ApplicationResponse> my() {
         return service.myApplications();
     }
 
     @GetMapping("/queue")
+    @PreAuthorize("hasAnyRole('OFFICER','COMMISSIONER','ADMIN')")
     public Page<ApplicationResponse> queue(
             @RequestParam(defaultValue = "SUBMITTED,UNDER_VERIFICATION,VERIFIED") Set<ApplicationStatus> status,
             @PageableDefault(size = 20) Pageable page) {

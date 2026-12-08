@@ -3,6 +3,7 @@ import Dashboard from './components/Dashboard.jsx'
 import Citizens from './components/Citizens.jsx'
 import Grievances from './components/Grievances.jsx'
 import Services from './components/Services.jsx'          // add with the other imports
+import { keycloak } from './auth/keycloak.js'
 
 const MENU = [
   { key: 'dashboard', label: 'Dashboard' },
@@ -25,7 +26,10 @@ export default function App() {
       <header className="topbar">
         <span className="brand">CivicPulse Nexus</span>
        <span className="title">Milestones 1 &amp; 2: Citizen, Grievance, Certificate &amp; Permit Management</span>
-        <span className="user">Municipal Admin | Logout</span>
+        <span className="user">
+   {keycloak.tokenParsed?.name || keycloak.tokenParsed?.preferred_username} |{' '}
+     <a href="#" onClick={(e) => { e.preventDefault(); keycloak.logout({ redirectUri: window.location.origin + '/' }) }}>Logout</a>
+     </span>
       </header>
 
       <div className="body">

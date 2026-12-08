@@ -9,6 +9,7 @@ import com.civicpulse.servicemgmt.service.DocumentVerificationService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -24,6 +25,7 @@ public class WorkflowController {
 
     @PostMapping(value = "/applications/{number}/documents",
                  consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PreAuthorize("hasAnyRole('CITIZEN','ADMIN')")
     public DocumentResponse upload(@PathVariable String number,
                                    @RequestParam String documentType,
                                    @RequestPart("file") MultipartFile file) throws IOException {
@@ -31,12 +33,14 @@ public class WorkflowController {
     }
 
     @PutMapping("/documents/{id}/verify")
+    @PreAuthorize("hasAnyRole('OFFICER','COMMISSIONER','ADMIN')")
     public DocumentResponse verify(@PathVariable Long id,
                                    @Valid @RequestBody VerifyDocumentRequest request) {
         return documentService.verify(id, request);
     }
 
     @PostMapping("/applications/{number}/decision")
+    @PreAuthorize("hasAnyRole('OFFICER','COMMISSIONER','ADMIN')")
     public ApplicationResponse decide(@PathVariable String number,
                                       @Valid @RequestBody DecisionRequest request) {
         return workflowService.decide(number, request);

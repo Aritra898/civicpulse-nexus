@@ -1,18 +1,17 @@
-let actor = null
-export const setActor = (a) => { actor = a }
+import { keycloak } from '../auth/keycloak.js'
 
-const authHeaders = () => {
-  const h = {}
-  if (actor) {
-    h['X-User'] = actor.user
-    h['X-Roles'] = actor.role
-    if (actor.citizenId) h['X-Citizen-Id'] = String(actor.citizenId)
+// Every request carries the Keycloak access token (refreshed when it is about to expire).
+const authHeaders = async () => {
+  try {
+    await keycloak.updateToken(30)
+  } catch {
+    keycloak.login()
   }
-  return h
+  return keycloak.token ? { Authorization: `Bearer ${keycloak.token}` } : {}
 }
 
 async function request(url, { method = 'GET', body, form } = {}) {
-  const headers = authHeaders()
+  const headers = await authHeaders()
   let payload
   if (form) payload = form
   else if (body !== undefined) { headers['Content-Type'] = 'application/json'; payload = JSON.stringify(body) }
@@ -56,10 +55,10 @@ export const serviceApi = {
   renew:    (num) => request(`/api/v1/permits/${num}/renew`, { method: 'POST' }),
 
   async download(num) {
-    const res = await fetch(`/api/v1/certificates/${num}/download`, { headers: authHeaders() })
+    const res = await fetch(`/api/v1/certificates/${num}/download`, { headers: await authHeaders() })
     if (!res.ok) {
       let msg = `HTTP ${res.status}`
-      try { msg = (await res.json()).message || msg } catch { /* ignore */ }
+      try { const d = await res.json(); msg = d.detail || d.message || msg } catch { /* ignore */ }
       const err = new Error(msg); err.fieldErrors = {}; throw err
     }
     const url = URL.createObjectURL(await res.blob())
