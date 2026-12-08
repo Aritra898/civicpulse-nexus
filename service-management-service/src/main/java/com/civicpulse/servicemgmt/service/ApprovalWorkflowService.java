@@ -16,6 +16,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import com.civicpulse.servicemgmt.event.StatusChangedEvent;
+import org.springframework.context.ApplicationEventPublisher;
 
 @Service
 @RequiredArgsConstructor
@@ -26,9 +28,7 @@ public class ApprovalWorkflowService {
     private final CurrentUser currentUser;
     private final CertificateService certificateService;
     private final PermitService permitService;
-
-    
-
+    private final ApplicationEventPublisher eventPublisher;
 
     /** The ONE place where status changes happen. Must run inside a caller's transaction. */
     @Transactional(propagation = Propagation.MANDATORY)
@@ -41,6 +41,7 @@ public class ApprovalWorkflowService {
         app.setStatus(target);
         historyRepo.save(new ApprovalHistory(app.getId(), current, target,
                 currentUser.username(), currentUser.mainRole(), comment));
+         eventPublisher.publishEvent(StatusChangedEvent.of(app, current, currentUser.username(), comment));
     }
 
     /** Officer / commissioner decision on a VERIFIED application. */

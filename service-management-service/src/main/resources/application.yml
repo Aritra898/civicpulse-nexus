@@ -23,6 +23,13 @@ spring:
       max-file-size: 5MB
       max-request-size: 6MB
 
+  kafka:
+    bootstrap-servers: localhost:9092
+    producer:
+      acks: all
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JacksonJsonSerializer      
+
 springdoc:
   swagger-ui:
     path: /swagger-ui.html

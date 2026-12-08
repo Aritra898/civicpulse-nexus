@@ -15,6 +15,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.ApplicationEventPublisher;
+
 
 import java.util.Optional;
 
@@ -34,7 +36,8 @@ class ApprovalWorkflowServiceTest {
     @Mock ServiceApplicationRepository applicationRepo;
     @Mock CertificateService certificateService;
     @Mock PermitService permitService;
-    @Mock CurrentUser currentUser;
+    @Mock CurrentUser currentUser;  
+    @Mock ApplicationEventPublisher events;
     @InjectMocks ApprovalWorkflowService workflow;      // real class, fake dependencies
 
     private ServiceApplication application(ApplicationStatus status) {

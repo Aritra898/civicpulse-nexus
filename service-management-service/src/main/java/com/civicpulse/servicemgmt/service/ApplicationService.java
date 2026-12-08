@@ -6,6 +6,7 @@ import com.civicpulse.servicemgmt.dto.SubmitApplicationRequest;
 import com.civicpulse.servicemgmt.entity.ApprovalHistory;
 import com.civicpulse.servicemgmt.entity.ServiceApplication;
 import com.civicpulse.servicemgmt.enums.ApplicationStatus;
+import com.civicpulse.servicemgmt.event.StatusChangedEvent;
 import com.civicpulse.servicemgmt.exception.BadRequestException;
 import com.civicpulse.servicemgmt.exception.ForbiddenException;
 import com.civicpulse.servicemgmt.exception.InvalidStateException;
@@ -13,10 +14,13 @@ import com.civicpulse.servicemgmt.exception.NotFoundException;
 import com.civicpulse.servicemgmt.repository.ApprovalHistoryRepository;
 import com.civicpulse.servicemgmt.repository.ServiceApplicationRepository;
 import lombok.RequiredArgsConstructor;
+
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
 
 import java.time.LocalDateTime;
 import java.util.EnumSet;
@@ -35,6 +39,7 @@ public class ApplicationService {
     private final ApprovalHistoryRepository historyRepo;
     private final NumberGenerator numberGenerator;
     private final CurrentUser currentUser;
+     private final ApplicationEventPublisher events;
 
     @Transactional
     public ApplicationResponse submit(SubmitApplicationRequest req) {
@@ -73,6 +78,7 @@ public class ApplicationService {
         // 5. First audit entry (from = null)
         historyRepo.save(new ApprovalHistory(app.getId(), null, ApplicationStatus.SUBMITTED,
                 currentUser.username(), currentUser.mainRole(), "Application submitted"));
+         events.publishEvent(StatusChangedEvent.of(app, null, currentUser.username(), "Application submitted"));
 
         return ApplicationResponse.from(app);
     }
