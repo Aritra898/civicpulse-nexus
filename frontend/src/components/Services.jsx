@@ -6,6 +6,7 @@ import Permits from './Permits.jsx'
 import VerifyCertificate from './VerifyCertificate.jsx'
 
 const ACTORS = [
+  { label: 'kiran Roy (Citizen)', user: 'kiran', role: 'CITIZEN', citizenId: 4, name: 'kiran Roy' },  
   { label: 'Aritra Roy (Citizen)',  user: 'aritra',         role: 'CITIZEN',      citizenId: 3, name: 'Aritra Roy' },
   { label: 'Priya Sharma (Citizen)',  user: 'priya',         role: 'CITIZEN',      citizenId: 2, name: 'Priya Sharma' },
   { label: 'Ramesh Kumar (Citizen)',  user: 'ramesh',        role: 'CITIZEN',      citizenId: 1, name: 'Ramesh Kumar' },

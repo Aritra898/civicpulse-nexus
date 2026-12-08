@@ -23,8 +23,8 @@ async function request(url, { method = 'GET', body, form } = {}) {
   try { data = text ? JSON.parse(text) : null } catch { data = null }
 
   if (!res.ok) {
-    const err = new Error(data?.message || `HTTP ${res.status}`)
-    err.fieldErrors = data?.fieldErrors || {}
+    const err = new Error(data?.detail || data?.message || `HTTP ${res.status}`)
+    err.fieldErrors = data?.errors || data?.fieldErrors || {}
     err.status = res.status
     throw err
   }
