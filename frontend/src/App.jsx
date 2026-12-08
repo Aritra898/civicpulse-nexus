@@ -24,7 +24,7 @@ export default function App() {
     <div className="app">
       <header className="topbar">
         <span className="brand">CivicPulse Nexus</span>
-        <span className="title">Milestone 1: Citizen &amp; Grievance Management</span>
+       <span className="title">Milestones 1 &amp; 2: Citizen, Grievance, Certificate &amp; Permit Management</span>
         <span className="user">Municipal Admin | Logout</span>
       </header>
 

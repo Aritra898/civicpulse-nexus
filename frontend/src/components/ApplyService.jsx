@@ -20,9 +20,15 @@ export default function ApplyService({ actor, onDone }) {
   const [result, setResult] = useState(null)
   const [error, setError] = useState(null)
 
+    const MAX_BYTES = 5 * 1024 * 1024
+
   const onSubmit = async (e) => {
     e.preventDefault()
     setError(null)
+    if (file && file.size > MAX_BYTES) {
+      setError(new Error('File must be 5 MB or smaller'))
+      return
+    }
     try {
       const app = await serviceApi.submit({
         citizenId: actor.citizenId, applicantName: actor.name, serviceType: type, formData: form,

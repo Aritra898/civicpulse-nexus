@@ -3,8 +3,10 @@ import { setActor } from '../api/serviceApi.js'
 import ApplyService from './ApplyService.jsx'
 import Applications from './Applications.jsx'
 import Permits from './Permits.jsx'
+import VerifyCertificate from './VerifyCertificate.jsx'
 
 const ACTORS = [
+  { label: 'Aritra Roy (Citizen)',  user: 'aritra',         role: 'CITIZEN',      citizenId: 3, name: 'Aritra Roy' },
   { label: 'Priya Sharma (Citizen)',  user: 'priya',         role: 'CITIZEN',      citizenId: 2, name: 'Priya Sharma' },
   { label: 'Ramesh Kumar (Citizen)',  user: 'ramesh',        role: 'CITIZEN',      citizenId: 1, name: 'Ramesh Kumar' },
   { label: 'officer1 (Officer)',      user: 'officer1',      role: 'OFFICER' },
@@ -18,9 +20,9 @@ export default function Services() {
   setActor(actor)   // set before children render so their requests carry the right headers
   const isCitizen = actor.role === 'CITIZEN'
 
-  const tabs = isCitizen
-    ? [['apply', 'Apply'], ['apps', 'My Applications']]
-    : [['apps', 'Officer Queue'], ['permits', 'Permits']]
+    const tabs = isCitizen
+    ? [['apply', 'Apply'], ['apps', 'My Applications'], ['verify', 'Verify Certificate']]
+    : [['apps', 'Officer Queue'], ['permits', 'Permits'], ['verify', 'Verify Certificate']]
   const current = tabs.some(([k]) => k === tab) ? tab : tabs[0][0]
 
   return (
@@ -43,6 +45,7 @@ export default function Services() {
         {current === 'apply' && <ApplyService actor={actor} onDone={() => setTab('apps')} />}
         {current === 'apps' && <Applications actor={actor} />}
         {current === 'permits' && <Permits />}
+        {current === 'verify' && <VerifyCertificate />}
       </div>
     </>
   )
