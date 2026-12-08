@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.*;
 import java.io.IOException;
 
 @RestController
-@RequestMapping("/api/certificates")
+@RequestMapping("/api/v1/certificates")
 @RequiredArgsConstructor
 public class CertificateController {
     private final CertificateService certificateService;

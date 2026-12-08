@@ -41,6 +41,10 @@ button:hover { filter: brightness(1.1); }
 button.secondary { background: #2b4458; }
 button.warn { background: #c28a12; }
 button.danger { background: #b84444; }
+/* gap between the Services tab buttons */
+button + button {
+  margin-left: 10px;
+}
 
 table { width: 100%; border-collapse: collapse; font-size: 13px; }
 th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid #22384a; }

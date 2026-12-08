@@ -39,24 +39,24 @@ export const CERT_PREFIX = {
 export const certNumber = (app) => `${CERT_PREFIX[app.serviceType]}-${app.applicationNumber.slice(4)}`
 
 export const serviceApi = {
-  submit:   (data) => request('/api/applications', { method: 'POST', body: data }),
+  submit:   (data) => request('/api/v1/applications', { method: 'POST', body: data }),
   upload:   (appNo, documentType, file) => {
     const form = new FormData()
     form.append('file', file)
-    return request(`/api/applications/${appNo}/documents?documentType=${documentType}`, { method: 'POST', form })
+    return request(`/api/v1/applications/${appNo}/documents?documentType=${documentType}`, { method: 'POST', form })
   },
-  mine:     () => request('/api/applications/my'),
-  queue:    () => request('/api/applications/queue').then((d) => (Array.isArray(d) ? d : d.content)),
-  get:      (no) => request(`/api/applications/${no}`),
-  history:  (no) => request(`/api/applications/${no}/history`),
-  verifyDoc:(id, status, reason) => request(`/api/documents/${id}/verify`, { method: 'PUT', body: { status, reason } }),
-  decide:   (no, decision, comment) => request(`/api/applications/${no}/decision`, { method: 'POST', body: { decision, comment } }),
-  verifyCert: (num) => request(`/api/certificates/${num}/verify`),
-  permits:  (status) => request(`/api/permits?status=${status}`),
-  renew:    (num) => request(`/api/permits/${num}/renew`, { method: 'POST' }),
+  mine:     () => request('/api/v1/applications/my'),
+  queue:    () => request('/api/v1/applications/queue').then((d) => (Array.isArray(d) ? d : d.content)),
+  get:      (no) => request(`/api/v1/applications/${no}`),
+  history:  (no) => request(`/api/v1/applications/${no}/history`),
+  verifyDoc:(id, status, reason) => request(`/api/v1/documents/${id}/verify`, { method: 'PUT', body: { status, reason } }),
+  decide:   (no, decision, comment) => request(`/api/v1/applications/${no}/decision`, { method: 'POST', body: { decision, comment } }),
+  verifyCert: (num) => request(`/api/v1/certificates/${num}/verify`),
+  permits:  (status) => request(`/api/v1/permits?status=${status}`),
+  renew:    (num) => request(`/api/v1/permits/${num}/renew`, { method: 'POST' }),
 
   async download(num) {
-    const res = await fetch(`/api/certificates/${num}/download`, { headers: authHeaders() })
+    const res = await fetch(`/api/v1/certificates/${num}/download`, { headers: authHeaders() })
     if (!res.ok) {
       let msg = `HTTP ${res.status}`
       try { msg = (await res.json()).message || msg } catch { /* ignore */ }

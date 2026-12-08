@@ -59,7 +59,7 @@ public class PdfGeneratorService {
 
             doc.add(Chunk.NEWLINE);
             doc.add(new Paragraph("Digitally signed by: " + signerName, body));
-            doc.add(new Paragraph("Verify online: /api/certificates/" + number + "/verify", body));
+            doc.add(new Paragraph("Verify online: /api/v1/certificates/" + number + "/verify", body));
             doc.close();
             return out.toByteArray();
         } catch (Exception e) {

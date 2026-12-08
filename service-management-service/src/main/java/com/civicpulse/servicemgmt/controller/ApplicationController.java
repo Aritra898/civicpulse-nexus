@@ -17,7 +17,7 @@ import java.util.List;
 import java.util.Set;
 
 @RestController
-@RequestMapping("/api/applications")
+@RequestMapping("/api/v1/applications")
 @RequiredArgsConstructor
 public class ApplicationController {
 
@@ -36,7 +36,7 @@ public class ApplicationController {
 
     @GetMapping("/queue")
     public Page<ApplicationResponse> queue(
-            @RequestParam(defaultValue = "SUBMITTED,UNDER_VERIFICATION") Set<ApplicationStatus> status,
+            @RequestParam(defaultValue = "SUBMITTED,UNDER_VERIFICATION,VERIFIED") Set<ApplicationStatus> status,
             @PageableDefault(size = 20) Pageable page) {
         return service.queue(status, page);
     }
